@@ -38,8 +38,10 @@
     "typescript": "^4.0.0"
   },
   "dependencies": {
-    "@civ-clone/core-city": "^0.1.25",
+    "@civ-clone/core-city": "^0.1.31",
+    "@civ-clone/core-pending-effect": "^0.1.2",
     "@civ-clone/core-rule": "^0.1.9",
+    "@civ-clone/core-unit": "^0.1.31",
     "@civ-clone/core-yield": "^0.1.6"
   }
 }

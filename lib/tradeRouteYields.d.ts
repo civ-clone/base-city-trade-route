@@ -16,7 +16,7 @@ export type TradeRouteValue = (
  * build on the last.
  *
  * Each yield's provider is its partner's id: the renderer finds a route's trade by that id. A city holding two routes to
- * one partner would have their values summed.
+ * one partner has two yields with that provider, in the order it holds the routes, so the first is the first route's.
  */
 export declare const tradeRouteYields: (
   city: City,

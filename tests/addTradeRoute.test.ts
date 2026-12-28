@@ -65,6 +65,44 @@ describe('addTradeRoute', (): void => {
     expect(partners(registry, home)).to.deep.equal(['a', 'a']);
   });
 
+  it('keys routes by partner and goods when it is given goods', (): void => {
+    const registry = new TradeRouteRegistry(),
+      home = city('home'),
+      a = city('a'),
+      add = (goods: string | null): TradeRoute | null =>
+        addTradeRoute(home, a, {
+          goods,
+          tradeRouteRegistry: registry,
+          onePerPartner: false,
+        }),
+      carried = (): (string | null)[] =>
+        registry
+          .getByCity(home)
+          .map((route: TradeRoute): string | null => route.goods());
+
+    expect(add('Wool')!.goods()).to.equal('Wool');
+    expect(add('Wool')).to.equal(null);
+    expect(add('Silk')!.goods()).to.equal('Silk');
+    expect(carried()).to.deep.equal(['Wool', 'Silk']);
+  });
+
+  it('gives a replaced route the new goods, or none', (): void => {
+    const registry = new TradeRouteRegistry(),
+      home = city('home'),
+      options = {
+        tradeRouteRegistry: registry,
+        limit: () => 1,
+        replace: (holder: City, [route]: TradeRoute[]) => route,
+      };
+
+    addTradeRoute(home, city('a'), { ...options, goods: 'Wool' });
+
+    expect(
+      addTradeRoute(home, city('b'), { ...options, goods: 'Silk' })!.goods()
+    ).to.equal('Silk');
+    expect(addTradeRoute(home, city('c'), options)!.goods()).to.equal(null);
+  });
+
   it('takes the limit from the rule set', (): void => {
     const registry = new TradeRouteRegistry(),
       home = city('home');

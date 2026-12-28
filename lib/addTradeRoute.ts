@@ -45,6 +45,12 @@ export const replaceWeakest =
   };
 
 export type AddTradeRouteOptions = {
+  /**
+   * What the new route carries, kept on it (`TradeRoute.goods`). Given, even as `null`, a route to the same partner with
+   * the same goods is dropped, so with `onePerPartner` off a city's routes are keyed by partner and goods. Default: the
+   * route keeps none.
+   */
+  goods?: string | null;
   /** How many routes `holder` can hold. Default: 3, Civilization's. `tradeRouteLimit` reads the rules. */
   limit?: (holder: City) => number;
   /**
@@ -60,13 +66,14 @@ export type AddTradeRouteOptions = {
 
 /**
  * Gives `holder` a route to `partner`, if the rule set's options allow it: a route to a partner it already trades with
- * is dropped (with `onePerPartner`), an empty slot is filled, or, in a full city, the route `replace` picks is pointed at
+ * is dropped (with `onePerPartner`, or when it carries the same `goods`), an empty slot is filled, or, in a full city, the route `replace` picks is pointed at
  * `partner` instead, keeping its place among the city's routes. Returns the route made or changed, or `null`.
  */
 export const addTradeRoute = (
   holder: City,
   partner: City,
   {
+    goods,
     limit = (): number => defaultTradeRouteLimit,
     onePerPartner = true,
     replace = (): TradeRoute | null => null,
@@ -76,14 +83,17 @@ export const addTradeRoute = (
   const routes = tradeRouteRegistry.getByCity(holder);
 
   if (
-    onePerPartner &&
-    routes.some((route: TradeRoute): boolean => route.to() === partner)
+    routes.some(
+      (route: TradeRoute): boolean =>
+        route.to() === partner &&
+        (onePerPartner || (goods !== undefined && route.goods() === goods))
+    )
   ) {
     return null;
   }
 
   if (routes.length < limit(holder)) {
-    const route = new TradeRoute(holder, partner);
+    const route = new TradeRoute(holder, partner, goods ?? null);
 
     tradeRouteRegistry.register(route);
 
@@ -96,7 +106,7 @@ export const addTradeRoute = (
     return null;
   }
 
-  replaced.setTo(partner);
+  replaced.setTo(partner, goods ?? null);
   tradeRouteRegistry.reindex(replaced);
 
   return replaced;
